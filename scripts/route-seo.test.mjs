@@ -4,7 +4,7 @@ import { validateRouteHtml } from './route-seo.mjs';
 const origin = 'https://example.com';
 const page = (path, robots = 'index, follow', extra = '') => `<link rel="canonical" href="${origin}${path}"><meta name="robots" content="${robots}">${extra}`;
 test('requires one self-canonical and a supported content URL', () => {
-  for (const path of ['/cleaner/', '/moysklad-mcp/instruktsiya/']) {
+  for (const path of ['/cleaner/', '/moysklad-mcp/instruktsiya/', '/moysklad-mcp/chatgpt/', '/moysklad-mcp/claude-code/']) {
     const url = origin + path;
     assert.doesNotThrow(() => validateRouteHtml(page(path), url, [url]));
   }

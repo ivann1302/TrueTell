@@ -274,6 +274,11 @@
     grid-row: 1 / 3;
   }
 
+  .introPanel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   .headingAccent,
   .meta {
     color: #4b9cff;
@@ -329,6 +334,7 @@
     }
 
     .heroMain,
+    .introPanel,
     .intro,
     .quickAnswer {
       grid-column: 1;

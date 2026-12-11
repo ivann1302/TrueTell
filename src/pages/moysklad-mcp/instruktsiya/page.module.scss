@@ -1,0 +1,19 @@
+.optionalSkill {
+  scroll-margin-top: 112px;
+  margin-block-start: var(--article-space-section);
+  padding: 8px 20px 16px;
+  border: 1px solid var(--article-border);
+  border-radius: 12px;
+  background: var(--surface);
+
+  summary {
+    min-height: 44px;
+    align-content: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    margin-block-start: var(--article-space-text);
+  }
+}

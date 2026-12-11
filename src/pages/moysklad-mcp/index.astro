@@ -1,19 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import ArticleFigure from '../../components/editorial/article-figure.astro';
 import ProductArticles from '../../components/editorial/product-articles.astro';
 import SiteFooter from '../../components/footer/site-footer.astro';
 import AppHeader from '../../components/header/header.astro';
-import ProductScenario from '../../components/product-scenario/product-scenario.astro';
 import ProductSummary from '../../components/product-summary/product-summary.astro';
 import LineWave from '../../components/ui/line-wave.astro';
 import { companyInfo } from '../../config/company';
 import { moyskladMcpProduct as product, moyskladMcpProductPath } from '../../config/products';
-import chatDemo from '../../images/products/moysklad-mcp-chatgpt-demo.png';
-import connectionScreenshot from '../../images/products/moysklad-mcp-connection.png';
-import productIcon from '../../images/products/moysklad-mcp-icon.webp';
-import clientDiagramMobile from '../../images/products/moysklad-mcp/ai-connection-mobile.webp';
-import clientDiagramWide from '../../images/products/moysklad-mcp/ai-connection-wide.webp';
+import productIcon from '../../images/products/moysklad-mcp/marketplace-icon.png';
+import videoPoster from '../../images/products/moysklad-mcp/video-poster.png';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FaqSection from '../../sections/faq-section/faq-section.astro';
 import closing from '../../styles/product-closing.module.scss';
@@ -25,20 +20,11 @@ import styles from './page.module.scss';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const site = Astro.site ?? new URL('https://truetell-retail.ru');
 const pageUrl = new URL(`${base}${moyskladMcpProductPath}`, site).href;
-const ogImage = new URL(chatDemo.src, site).href;
-const title = 'МойСклад MCP от TrueTell — подключение ИИ к МоемуСкладу';
+const ogImage = new URL(videoPoster.src, site).href;
+const title = `${product.heading} с МоимСкладом | TrueTell`;
 const { email } = companyInfo.contacts.moyskladMcpSupport;
 const marketplaceLabel = 'Открыть в каталоге МоегоСклада';
-const primaryHref = product.marketplaceUrl ?? companyInfo.contacts.consultationUrl;
-const primaryLabel = product.marketplaceUrl ? marketplaceLabel : 'Обсудить подключение';
-const diagramAlt = 'Схема подключения ИИ к МоемуСкладу через MCP TrueTell. Слева ChatGPT, Claude, Cursor, Qwen Code и DeepSeek, в центре коннектор, справа МойСклад.';
-const chatAlt = 'Демонстрационный ответ на вопрос об остатках термокружек: 24 штуки на основном складе и 8 на розничном';
-
-const scenarioSteps = [
-  { icon: 'filter', title: 'Найдите товар по артикулу', text: 'Попросите ассистента найти карточку и проверьте название товара в МоемСкладе.' },
-  { icon: 'report', title: 'Уточните наличие', text: 'Спросите, сколько единиц доступно на каждом складе.' },
-  { icon: 'review', title: 'Сверьте ответ с отчётом', text: 'В отчёте «Остатки» выберите тот же склад и сравните показатель, о котором спрашивали.' },
-] as const;
+const videoUrl = `${base}/media/moysklad-mcp/overview.mp4`;
 
 const questions = [
   { topic: 'Товары и наличие', prompt: 'Найди товар по артикулу и покажи, сколько единиц доступно на основном складе.' },
@@ -49,7 +35,7 @@ const questions = [
 
 const faqItems = [
   { question: 'Можно ли использовать DeepSeek или другую модель?', answer: 'Выберите приложение, которое одновременно поддерживает нужную модель и удалённые MCP-серверы по URL. В таком приложении модель сможет обращаться к данным через инструменты MCP, если клиент передаёт ей эти инструменты.' },
-  { question: 'Может ли ИИ изменить данные в МоемСкладе?', answer: 'Профиль «Чтение и аналитика» позволяет получать данные и строить отчёты. В этом профиле ассистент не может менять товары, заказы и остатки.' },
+  { question: 'Может ли ИИ изменить данные в МоёмСкладе?', answer: 'Это зависит от прав персональной ссылки. Ссылка только на чтение позволяет искать данные и строить отчёты. Если разрешена запись, ассистент может подготовить изменение, например отгрузку. Перед выполнением проверьте заявку и подтвердите её.' },
   { question: 'Кто получает данные и как отозвать доступ?', answer: 'Запрошенные сведения получает выбранный ИИ-сервис и обрабатывает по своим условиям. Сервер коннектора обрабатывает служебные сведения об установке, подключениях и правах. Храните персональную ссылку как пароль и вставляйте её только в настройки доверенного ассистента. Администратор может отключить или перевыпустить ссылку в разделе «Доступ».' },
   { question: 'Почему в отчёте могут отсутствовать отдельные данные?', answer: 'Ответ зависит от прав ссылки, возможностей аккаунта и заполненности документов. Например, чтобы определить просрочку по неоплаченному счёту, нужен срок оплаты. Попросите ассистента указать, каких данных не хватает, и сверьте итог с отчётом в МоемСкладе.' },
 ];
@@ -64,8 +50,8 @@ const structuredData = {
     },
     {
       '@type': 'SoftwareApplication', '@id': `${pageUrl}#software`, url: pageUrl,
-      name: product.name, description: product.description, applicationCategory: 'BusinessApplication',
-      image: new URL(productIcon.src, site).href, screenshot: new URL(connectionScreenshot.src, site).href,
+      name: product.heading, description: product.description, applicationCategory: 'BusinessApplication',
+      image: new URL(productIcon.src, site).href,
       provider: {
         '@type': 'Organization', name: companyInfo.brandName, url: new URL(`${base}/`, site).href,
         logo: createOrganizationLogo(site.href),
@@ -76,7 +62,7 @@ const structuredData = {
 ---
 
 <BaseLayout {title} description={product.description} canonicalPath={moyskladMcpProductPath} {structuredData}
-  {ogImage} ogImageAlt={chatAlt} ogTitle={product.name}
+  {ogImage} ogImageAlt="Обложка видео о работе MCP-сервера" ogTitle={product.heading}
   robots={product.published ? 'index, follow' : 'noindex, nofollow'}
   contentType="commercial" contentCategory="Приложения для МоегоСклада"
   contentStatus={product.published ? 'published' : 'draft'}>
@@ -87,37 +73,37 @@ const structuredData = {
         <LineWave centerOnMobile />
         <div class={hero.heroCopy}>
           <h1>{product.heading}</h1>
-          <p class={hero.heroDescription}>Найдите товар по артикулу, проверьте остатки по складам или сравните продажи за два периода в ИИ-ассистенте с поддержкой удалённого MCP.</p>
+          <p class={hero.heroDescription}>Подключите МойСклад к ИИ-ассистенту через приложение TrueTell. Ищите товары, проверяйте остатки и разбирайте заказы в чате.</p>
+          <a class={styles.heroIcon} href={product.marketplaceUrl} aria-label="Открыть карточку MCP TrueTell в МоёмСкладе">
+            <Image src={productIcon} alt="" width={80} height={80} loading="eager" />
+          </a>
         </div>
         <div class={hero.heroActions}>
-          <a class={styles.button} href={primaryHref}>{primaryLabel}</a>
+          <a class={styles.button} href={product.marketplaceUrl}>{marketplaceLabel}</a>
         </div>
       </header>
 
-      <ProductSummary description="Коннектор TrueTell даёт выбранному ИИ-ассистенту доступ к данным вашего МоегоСклада. Ассистент получает только те сведения, которые разрешены настройками подключения.">
-        <span slot="title">Данные МоегоСклада <strong>прямо в чате</strong></span>
-      </ProductSummary>
-
-      <section class={styles.section} aria-labelledby="moysklad-mcp-clients">
-        <h2 id="moysklad-mcp-clients">Какой ИИ можно подключить</h2>
-        <p class={styles.clientNote}>Поиск товара через коннектор проверили в ChatGPT на тестовом аккаунте. Claude, Cursor и Qwen Code тоже поддерживают удалённый MCP. Возможность подключения к выбранному клиенту уточним для вашего сценария.</p>
-        <figure class={styles.clientDiagram}>
-          <picture>
-            <source media="(max-width: 768px)" srcset={clientDiagramMobile.src}
-              width={clientDiagramMobile.width} height={clientDiagramMobile.height} />
-            <img src={clientDiagramWide.src} alt={diagramAlt} width={clientDiagramWide.width}
-              height={clientDiagramWide.height} loading="lazy" decoding="async" />
-          </picture>
-          <figcaption class={styles.note}>Для DeepSeek нужен клиент, который поддерживает эту модель и удалённый MCP.</figcaption>
-        </figure>
+      <section class:list={[styles.section, styles.videoSection]} aria-labelledby="moysklad-mcp-video">
+        <h2 id="moysklad-mcp-video">Как работает MCP-сервер</h2>
+        <video class={styles.video} controls playsinline preload="none" width="1920" height="1080"
+          poster={videoPoster.src} aria-labelledby="moysklad-mcp-video">
+          <source src={videoUrl} type="video/mp4" />
+          <a href={videoUrl}>Открыть видео MP4</a>
+        </video>
       </section>
 
-      <ProductScenario id="moysklad-mcp-scenario" title="От артикула до остатков по складам"
-        description="Начните с товара, который уже знаете. Так проще проверить первый ответ и понять, какие данные видит ассистент."
-        steps={[...scenarioSteps]}>
-        <ArticleFigure src={chatDemo} fullSize hideExpandHint alt={chatAlt} caption="Пример диалога в ChatGPT на демонстрационных данных." />
-        <a class:list={[styles.button, styles.setupLink]} href="#connection">Посмотреть шаги подключения</a>
-      </ProductScenario>
+      <ProductSummary description="Когда нужно сверить остатки по нескольким складам или проверить статусы заказов, задайте один вопрос в чате. Ассистент соберёт сведения, которые доступны по вашей персональной ссылке.">
+        <span slot="title">Зачем подключать <strong>МойСклад к ИИ</strong></span>
+      </ProductSummary>
+
+      <section id="connection" class:list={[styles.section, styles.split, styles.connection]} aria-labelledby="moysklad-mcp-setup">
+        <h2 id="moysklad-mcp-setup">Как подключить ИИ к МоемуСкладу</h2>
+        <ol class={styles.setup}>
+          <li><strong>Откройте карточку TrueTell в каталоге МоегоСклада.</strong> Установите приложение и скопируйте персональную ссылку с его главного экрана.</li>
+          <li><strong>Добавьте удалённый MCP-сервер.</strong> Вставьте персональную ссылку в настройки MCP выбранного клиента. Если клиент запрашивает способ входа, выберите подключение без OAuth.</li>
+          <li><strong>Задайте первый вопрос.</strong> Включите подключение в чате или агенте, попросите найти товар по артикулу и сверьте ответ с карточкой в МоемСкладе.</li>
+        </ol>
+      </section>
 
       <section class={styles.section} aria-labelledby="moysklad-mcp-questions">
         <h2 id="moysklad-mcp-questions">Что можно спросить у ИИ</h2>
@@ -129,43 +115,12 @@ const structuredData = {
         <p class={styles.note}>Для отчёта по прибыли укажите сравниваемые периоды и проверьте, заполнена ли себестоимость. <a href={`${base}/ii-voprosy-moysklad/`}>Как задавать вопросы и сверять ответы</a></p>
       </section>
 
-      <section id="connection" class:list={[styles.section, styles.split, styles.connection]} aria-labelledby="moysklad-mcp-setup">
-        <div>
-          <h2 id="moysklad-mcp-setup">Как подключить ИИ к МоемуСкладу</h2>
-          {!product.marketplaceUrl && <p>Эти шаги подходят для аккаунта, где коннектор уже установлен.</p>}
-          <ol class={styles.setup}>
-            <li><strong>Откройте приложение TrueTell в МоемСкладе.</strong> Администратор копирует персональную ссылку с главного экрана.</li>
-            <li><strong>Добавьте удалённый MCP-сервер.</strong> Вставьте персональную ссылку в настройки MCP выбранного клиента. Если клиент запрашивает способ входа, выберите подключение без OAuth.</li>
-            <li><strong>Задайте первый вопрос.</strong> Включите подключение в чате или агенте, попросите найти товар по артикулу и сверьте ответ с карточкой в МоемСкладе.</li>
-          </ol>
-          <p><a href={`${base}${moyskladMcpProductPath}instruktsiya/`}>Пошаговая инструкция для ChatGPT, Claude и других ИИ-ассистентов</a></p>
-          <ul class={styles.clientDocs} aria-label="Справка по установке MCP">
-            <li><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">ChatGPT</a></li>
-            <li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude</a></li>
-            <li><a href="https://cursor.com/docs/mcp">Cursor</a></li>
-            <li><a href="https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/mcp.md">Qwen Code</a></li>
-          </ul>
-        </div>
-        <ArticleFigure src={connectionScreenshot} fullSize hideExpandHint
-          alt="Вкладка «Подключение» приложения в МоемСкладе с кнопкой «Скопировать» рядом со скрытой персональной ссылкой"
-          caption="Экран приложения TrueTell в МоемСкладе. Персональная ссылка скрыта." />
-      </section>
-
       <section id="marketplace" class:list={[styles.section, styles.split, panels.textPanel, styles.marketplace]}
         aria-labelledby="moysklad-mcp-marketplace">
         <h2 id="moysklad-mcp-marketplace">Решение в МоемСкладе</h2>
         <div>
-          {product.marketplaceUrl ? (
-            <>
-              <p>Откройте карточку в каталоге МоегоСклада, чтобы установить коннектор.</p>
-              <a class={styles.button} href={product.marketplaceUrl}>{marketplaceLabel}</a>
-            </>
-          ) : (
-            <>
-              <p>Публичная установка пока недоступна. Расскажите, какие данные вам нужны и в каком ИИ-клиенте вы хотите с ними работать.</p>
-              <a class={styles.button} href={primaryHref}>{primaryLabel}</a>
-            </>
-          )}
+          <p>В карточке TrueTell можно посмотреть условия подключения и открыть приложение в МоёмСкладе.</p>
+          <a class={styles.button} href={product.marketplaceUrl}>{marketplaceLabel}</a>
         </div>
       </section>
 
@@ -185,7 +140,7 @@ const structuredData = {
         <h2 id="moysklad-mcp-contact">Подключите МойСклад к своему ИИ</h2>
         <div>
           <p>Начните с одного вопроса. Найдите товар по артикулу и сверьте ответ с карточкой в МоемСкладе.</p>
-          <a class={styles.button} href={primaryHref}>{primaryLabel}</a>
+          <a class={styles.button} href={product.marketplaceUrl}>{marketplaceLabel}</a>
           <p class={styles.support}>Поддержка <a href={`mailto:${email}`}>{email}</a></p>
           <p class={styles.support}>{companyInfo.brandName}, {companyInfo.legal.name}</p>
         </div>

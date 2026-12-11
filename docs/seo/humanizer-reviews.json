@@ -1,10 +1,22 @@
 {
   "articles": {
+    "moysklad-mcp/chatgpt/": {
+      "skill": "humanizer",
+      "reviewedAt": "2026-12-11",
+      "report": "docs/seo/publications/moysklad-mcp-chatgpt-2026-12-10.md",
+      "fingerprint": "4264cb38f91f9d56045e0a404a784e149c1f2b3c083aef2032630202b13340b0"
+    },
+    "moysklad-mcp/claude-code/": {
+      "skill": "humanizer",
+      "reviewedAt": "2026-12-11",
+      "report": "docs/seo/publications/moysklad-mcp-claude-code-2026-12-10.md",
+      "fingerprint": "1faa445bd55b047f0c3b64b109b982e317a8464d55efab3ededf1543270ae010"
+    },
     "moysklad-mcp/instruktsiya/": {
       "skill": "humanizer",
-      "reviewedAt": "2026-11-23",
-      "report": "docs/seo/publications/moysklad-mcp-instruktsiya-2026-11-23.md",
-      "fingerprint": "3f55b7611224f2a31ed876c42ab5b1fcca21841cc652d25759aa737345108b50"
+      "reviewedAt": "2026-12-11",
+      "report": "docs/seo/publications/moysklad-mcp-instruktsiya-2026-12-11.md",
+      "fingerprint": "6804a5d0e9d2b0713e02c0215ac28ebd884e6ea0af7170f4fb957ee76ce7b6e9"
     },
     "ochistka-crm-bitrix24/": {
       "skill": "humanizer",

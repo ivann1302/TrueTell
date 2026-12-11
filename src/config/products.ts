@@ -40,12 +40,12 @@ export const moyskladMcpProductPath = '/moysklad-mcp/';
 export const moyskladMcpProduct = {
   name: 'МойСклад MCP от TrueTell',
   catalogName: 'MCP-сервер для МоегоСклада',
-  heading: 'Задавайте ИИ вопросы о вашем МоемСкладе',
+  heading: 'MCP интеграция ChatGPT / Claude Code',
   description:
     'МойСклад MCP от TrueTell связывает ИИ-ассистента с данными аккаунта. Примеры запросов о товарах, остатках, заказах и продажах, порядок подключения и ограничения доступа.',
   catalogDescription:
     'Товары, остатки, заказы и отчёты по данным МоегоСклада в ИИ-ассистенте.',
-  marketplaceUrl: null as string | null,
+  marketplaceUrl: 'https://www.moysklad.ru/integratsii/apps/mcp-truetell/',
   published: true as boolean,
 } as const;
 

@@ -3,6 +3,16 @@ import { join, relative, sep } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { hasNoindex } from './page-indexing.mjs';
 
+const moyskladMcpGuidePaths = new Set([
+  '/moysklad-mcp/instruktsiya/',
+  '/moysklad-mcp/chatgpt/',
+  '/moysklad-mcp/claude-code/',
+]);
+
+export function isCanonicalContentPath(path) {
+  return moyskladMcpGuidePaths.has(path) || /^\/(?:[^/]+\/)?$/.test(path);
+}
+
 export function validateRouteHtml(html, url, sitemapUrls) {
   const document = new JSDOM(html).window.document;
   const canonical = [...document.querySelectorAll('link[rel="canonical"]')];
@@ -11,9 +21,7 @@ export function validateRouteHtml(html, url, sitemapUrls) {
   const refresh = document.querySelector('meta[http-equiv="refresh" i]');
   if (canonical.length !== 1) throw new Error(`Expected one canonical: ${url}`);
   const target = new URL(canonical[0].href);
-  const isMoyskladMcpGuide = target.pathname === '/moysklad-mcp/instruktsiya/';
-  const contentPath = isMoyskladMcpGuide || /^\/(?:[^/]+\/)?$/.test(target.pathname);
-  if (target.protocol !== 'https:' || target.search || target.hash || !contentPath) {
+  if (target.protocol !== 'https:' || target.search || target.hash || !isCanonicalContentPath(target.pathname)) {
     throw new Error(`Invalid canonical or nested URL: ${url}`);
   }
   if (refresh) {

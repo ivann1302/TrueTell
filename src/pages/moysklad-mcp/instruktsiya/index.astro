@@ -1,15 +1,18 @@
 ---
 import ArticleFigure from '../../../components/editorial/article-figure.astro';
+import ArticleFigureDialog from '../../../components/editorial/article-figure-dialog.astro';
 import ArticleLayout from '../../../components/editorial/article-layout.astro';
+import ArticleSources from '../../../components/editorial/article-sources.astro';
+import MoyskladMcpConnectionStep from '../../../components/editorial/moysklad-mcp-connection-step.astro';
 import RelatedArticles from '../../../components/editorial/related-articles.astro';
+import styles from '../../../components/editorial/moysklad-mcp-connection-guide.module.scss';
 import { getArticle, getRelatedArticles } from '../../../config/articles';
 import { companyInfo } from '../../../config/company';
-import { moyskladMcpProductPath } from '../../../config/products';
-import chatgptFirstQuestion from '../../../images/articles/moysklad-mcp-instruktsiya/chatgpt-first-question.png';
-import chatgptSetup from '../../../images/articles/moysklad-mcp-instruktsiya/chatgpt-setup.png';
-import moyskladApp from '../../../images/articles/moysklad-mcp-instruktsiya/moysklad-app.png';
-import moyskladCopyLink from '../../../images/articles/moysklad-mcp-instruktsiya/moysklad-copy-link.png';
+import { moyskladMcpProduct, moyskladMcpProductPath } from '../../../config/products';
+import firstCheck from '../../../images/articles/moysklad-mcp-chatgpt/chatgpt-first-check.jpg';
+import copyLink from '../../../images/articles/moysklad-mcp/copy-link.png';
 import { createArticleStructuredData } from '../../../utils/functions/createArticleStructuredData';
+import pageStyles from './page.module.scss';
 
 const article = getArticle('moysklad-mcp/instruktsiya/');
 const { title, description } = article;
@@ -17,21 +20,35 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const siteRoot = new URL(base, import.meta.env.SITE);
 const articleUrl = new URL(article.hrefPath, siteRoot).href;
 const author = companyInfo.editorial.defaultAuthor;
-const appAlt = 'Главное окно TrueTell в МоёмСкладе с вкладкой «Подключение», выбором ассистента и первыми запросами';
-const ogImage = new URL(moyskladApp.src, siteRoot).href;
-const relatedArticles = getRelatedArticles(article.hrefPath).map((item) => ({
-  ...item,
-  description: item.summaryDescription ?? item.description,
-  href: `${base}${item.hrefPath}`,
-}));
+const copyLinkAlt = 'Кнопка «Скопировать ссылку» на экране подключения MCP-сервера в МоёмСкладе';
+const ogImage = new URL(copyLink.src, siteRoot).href;
+const materialOrder = article.relatedArticles ?? [];
+const relatedArticles = getRelatedArticles(article.hrefPath).sort((a, b) =>
+  materialOrder.indexOf(a.hrefPath) - materialOrder.indexOf(b.hrefPath));
+const usefulMaterials = [
+  {
+    title: moyskladMcpProduct.name,
+    description: moyskladMcpProduct.catalogDescription,
+    href: `${base}${moyskladMcpProductPath.slice(1)}`,
+    category: 'Приложение',
+    actionLabel: 'Посмотреть решение',
+  },
+  ...relatedArticles.map((item) => ({
+    ...item,
+    description: item.summaryDescription ?? item.description,
+    href: `${base}${item.hrefPath}`,
+  })),
+];
+const sources = [
+  { label: 'МойСклад — карточка MCP-сервера', href: moyskladMcpProduct.marketplaceUrl },
+  { label: 'OpenAI — пользовательские MCP-серверы в ChatGPT', href: 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt' },
+  { label: 'OpenAI — настройка MCP для Codex', href: 'https://learn.chatgpt.com/docs/extend/mcp#configure-in-the-chatgpt-desktop-app' },
+  { label: 'Anthropic — пользовательские коннекторы Claude', href: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp' },
+  { label: 'Anthropic — настройка MCP в Claude Code', href: 'https://code.claude.com/docs/en/mcp' },
+];
 const structuredData = createArticleStructuredData({
-  articleType: 'Article',
-  title,
-  description,
-  articleUrl,
-  publisherUrl: siteRoot.href,
-  author,
-  image: ogImage,
+  articleType: 'Article', title, description, articleUrl, publisherUrl: siteRoot.href,
+  publishedDate: article.publishedAt, modifiedDate: article.updatedAt, author, image: ogImage,
   breadcrumbs: [
     { name: 'Главная', item: siteRoot.href },
     { name: 'База знаний', item: new URL('knowledge-base/', siteRoot).href },
@@ -40,102 +57,55 @@ const structuredData = createArticleStructuredData({
 });
 ---
 
-<ArticleLayout
-  {title}
-  titleParts={[{ text: 'Как подключить МойСклад ' }, { text: 'к ChatGPT, Claude или другим ИИ-ассистентам', accent: true }]}
-  {description}
-  canonicalPath={`/${article.hrefPath}`}
-  category={article.category}
-  intro="Установите приложение TrueTell, скопируйте персональную ссылку и добавьте её в настройки ассистента."
-  {structuredData}
-  ogTitle={title}
-  {ogImage}
-  ogImageAlt={appAlt}
-  {author}
->
-  <p slot="quick-answer">После подключения вы сможете искать товары, проверять остатки и смотреть заказы прямо в чате.</p>
-
-  <section aria-labelledby="install">
-    <h2 id="install">1. Установите и откройте приложение</h2>
-    <ol>
-      <li>Войдите в МойСклад под учётной записью администратора.</li>
-      <li>Если решение доступно вашему аккаунту, откройте <a href="https://online.moysklad.ru/app/#apps?id=b1390bd7-01c4-4841-86ee-539b0518e954">карточку TrueTell в каталоге</a> и установите его.</li>
-      <li>Когда приложение установлено, откройте его из раздела <strong>«Решения»</strong>.</li>
-    </ol>
-    <p>На скриншотах показан прежний интерфейс TrueTell. В текущей версии шаги подключения находятся на главном экране приложения.</p>
-    <ArticleFigure
-      src={moyskladApp}
-      alt={appAlt}
-      caption="Главное окно приложения TrueTell в МоёмСкладе."
-      fullSize
-    />
-  </section>
-
-  <section aria-labelledby="copy-link">
-    <h2 id="copy-link">2. Скопируйте персональную ссылку</h2>
-    <p>На главном экране нажмите <strong>«Скопировать ссылку»</strong> рядом с персональной ссылкой. В прежнем интерфейсе эта кнопка называлась <strong>«Скопировать»</strong> и была на вкладке <strong>«Подключение»</strong>. Персональная ссылка даёт ассистенту доступ к данным в пределах настроенных прав. Вставляйте её в поле адреса при настройке ассистента.</p>
-    <ArticleFigure
-      src={moyskladCopyLink}
-      alt="На вкладке «Подключение» выделена кнопка «Скопировать» рядом со скрытой персональной ссылкой"
-      caption="Кнопка «Скопировать» на вкладке «Подключение». Персональная ссылка скрыта."
-      fullSize
-    />
-  </section>
+<ArticleLayout {title} titleParts={[{ text: 'Как подключить ИИ ' }, { text: 'к МоемуСкладу', accent: true }]}
+  {description} canonicalPath={`/${article.hrefPath}`} category={article.category}
+  intro="Через MCP-сервер ИИ-ассистент может искать товары, проверять остатки и читать заказы из вашего аккаунта МоегоСклада. Для подключения нужна персональная ссылка и ассистент с поддержкой удалённого MCP."
+  heroAction={{
+    href: moyskladMcpProduct.marketplaceUrl,
+    label: 'Открыть в каталоге МоегоСклада',
+    placement: 'intro',
+  }}
+  quickAnswerLabel={null}
+  {structuredData} ogTitle={title} {ogImage} ogImageAlt={copyLinkAlt} {author}>
+  <MoyskladMcpConnectionStep />
 
   <section aria-labelledby="add-connector">
-    <h2 id="add-connector">3. Добавьте приложение в настройки ассистента</h2>
-    <h3>ChatGPT</h3>
-    <ol>
-      <li>В веб-версии ChatGPT откройте <strong>«Плагины»</strong>, нажмите <strong>«+»</strong> и выберите <strong>«Добавить пользовательский сервер MCP»</strong>.</li>
-      <li>Укажите название <strong>«МойСклад»</strong> и вставьте персональную ссылку в поле <strong>«URL-адрес сервера»</strong>.</li>
-      <li>Выберите <strong>«Без аутентификации»</strong>, прочитайте предупреждение ChatGPT, отметьте <strong>«Я понимаю и хочу продолжить»</strong> и нажмите <strong>«Создать в виде плагина»</strong>.</li>
-      <li>Установите созданный плагин. В новом чате введите <code>@</code> и выберите <strong>«МойСклад»</strong>.</li>
+    <h2 id="add-connector">2. Добавьте MCP-сервер в ИИ-ассистент</h2>
+    <ol class={styles.instructions}>
+      <li>Откройте настройки коннекторов или MCP-серверов в выбранном ассистенте. Добавьте сервер с названием «МойСклад».</li>
+      <li>Вставьте персональную ссылку целиком в поле адреса сервера. Если ассистент просит выбрать тип подключения, укажите <strong lang="en">Streamable HTTP</strong>.</li>
+      <li>Если появится выбор способа входа, выберите вариант без отдельной аутентификации. Доступ уже задан персональной ссылкой. Сохраните подключение и включите его в чате или задаче.</li>
     </ol>
-    <ArticleFigure
-      src={chatgptSetup}
-      alt="Схема формы ChatGPT с полем URL-адреса, вариантом «Без аутентификации» и кнопкой создания плагина"
-      caption="Схема настройки ChatGPT. В поле URL вставьте ссылку из приложения."
-      fullSize
-    />
-    <p>Если в «Плагинах» нет кнопки добавления MCP-сервера, проверьте тариф и разрешение <span lang="en">Create plugins with MCPs</span> в рабочей области. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Справка ChatGPT</a></p>
 
-    <h3>Claude</h3>
-    <ol>
-      <li>В личном аккаунте Claude откройте <strong lang="en">Customize → Connectors</strong> и выберите <strong lang="en">+ Add → Add custom connector</strong>. В Team коннектор добавляет владелец, в Enterprise — владелец или сотрудник с разрешением <span lang="en">Manage access to Libraries</span>. Откройте <strong lang="en">Organization settings → Connectors → Add → Custom → Web</strong>.</li>
-      <li>Укажите название <strong>«МойСклад»</strong>, вставьте персональную ссылку и нажмите <strong lang="en">Continue</strong>.</li>
-      <li>Если Claude предлагает выбрать способ входа, укажите <strong lang="en">No sign in</strong>. Завершите добавление коннектора.</li>
-      <li>В Team или Enterprise откройте <strong lang="en">Customize → Connectors</strong> и нажмите <strong lang="en">Connect</strong> рядом с «МойСклад». В новом чате откройте <strong lang="en">+ → Connectors</strong> и включите <strong>«МойСклад»</strong>.</li>
-    </ol>
-    <p>Участники с доступом к общему коннектору используют права одной ссылки TrueTell. Проверьте эти права перед подключением. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Справка Claude</a></p>
-    <h3>Другие ИИ-ассистенты</h3>
-    <p>Проверьте, можно ли в вашем клиенте добавить удалённый MCP-сервер по URL с транспортом <strong lang="en">Streamable HTTP</strong> и без отдельного входа через OAuth. Если эти условия выполнены, укажите персональную ссылку TrueTell как адрес сервера.</p>
-    <p><a href="https://code.claude.com/docs/en/mcp">Настройка Claude Code</a> · <a href="https://cursor.com/docs/mcp">Настройка Cursor</a></p>
+    <h3>Где найти настройки</h3>
+    <ul>
+      <li><strong>ChatGPT.</strong> В браузере откройте «Плагины» в рабочей области Business, Enterprise или Edu с правом добавления MCP. В настольном ChatGPT откройте настройки Codex и выберите <span lang="en">MCP servers</span>.</li>
+      <li><strong>Claude.</strong> В личном аккаунте откройте <span lang="en">Customize → Connectors</span>. В Team или Enterprise попросите владельца добавить коннектор в <span lang="en">Organization settings → Connectors</span>. Для общего коннектора используйте отдельную ссылку с правами для участников. В Claude Code сервер добавляют через терминал.</li>
+      <li><strong>Другой ассистент.</strong> Проверьте в его документации, что он поддерживает удалённый MCP по URL и транспорт <span lang="en">Streamable HTTP</span>.</li>
+    </ul>
   </section>
 
   <section aria-labelledby="first-question">
-    <h2 id="first-question">4. Задайте первый вопрос</h2>
-    <p>Включите «МойСклад» в чате. На главном экране решения нажмите «Скопировать промпт» и отправьте текст ассистенту. Он запросит названия до трёх товаров. Если инструменты недоступны, промпт попросит открыть инструкцию. Если запрос завершится ошибкой, ассистенту предложено показать её текст.</p>
-    <p>Чтобы проверить остатки, подставьте в пример артикул из своего каталога.</p>
-    <blockquote><p>Найди термокружки по артикулу ТК‑042 и покажи, сколько единиц доступно на каждом складе.</p></blockquote>
-    <ArticleFigure
-      src={chatgptFirstQuestion}
-      alt="В демонстрационном диалоге ChatGPT показывает доступное количество термокружек по двум складам"
-      caption="Пример ответа об остатках по складам на демонстрационных данных."
-      fullSize
-    />
-    <p>Сверьте название товара с карточкой. В МоёмСкладе откройте <strong>«Склад → Остатки»</strong> и сравните показатель «Доступно» для каждого склада с ответом ассистента. Если ассистент не видит данные, проверьте, активно ли подключение. Управлять ссылками и правами можно в разделе <strong>«Настройки доступа»</strong> приложения TrueTell.</p>
-    <p><a href={`${base}${moyskladMcpProductPath.slice(1)}`}>Возможности и условия доступа МойСклад MCP</a></p>
+    <h2 id="first-question">3. Проверьте подключение</h2>
+    <div class={styles.step}>
+      <div>
+        <p>Для проверки хватит ссылки с доступом на чтение. В чате или задаче с включённым коннектором отправьте запрос.</p>
+        <blockquote class={styles.prompt}><p>Покажи названия трёх товаров из моего каталога в МоёмСкладе.</p></blockquote>
+        <p>Сверьте названия с карточками в разделе «Товары» МоегоСклада.</p>
+      </div>
+      <ArticleFigure src={firstCheck} alt="В браузерном ChatGPT получены три товара из тестового каталога МоегоСклада"
+        caption="Ответ ChatGPT на запрос к тестовому каталогу через MCP-сервер." fullSize modal hideExpandHint />
+    </div>
   </section>
 
-  <section aria-labelledby="install-skill">
-    <h2 id="install-skill">Как установить навык TrueTell</h2>
-    <p>По желанию установите навык TrueTell. Он помогает ассистенту выбирать инструменты МоегоСклада, показывать понятные названия и строить графики.</p>
+  <details id="install-skill" class={pageStyles.optionalSkill}>
+    <summary>Как добавить навык TrueTell</summary>
+    <p>Навык помогает ассистенту выбирать инструменты МоегоСклада и оформлять ответы. Он устанавливается по желанию.</p>
     <p><a href="https://moysklad-mcp-server.ru/skills/truetell-moysklad.zip">Скачать навык TrueTell (ZIP)</a></p>
-    <p>В ChatGPT откройте «Плагины» → «Навыки» → «Создать» → «Загрузить с компьютера» и выберите скачанный ZIP-архив.</p>
-    <p>В Claude откройте «Настроить» (Customize) → «Навыки» (Skills), нажмите «+» → «Создать навык» (Create skill) → «Загрузить навык» (Upload a skill) и выберите скачанный ZIP-архив.</p>
-    <p>Если навык недоступен, проверьте тариф и настройки рабочей области. В Claude должны быть разрешены выполнение кода и создание файлов. После загрузки включите навык. Подключением к МоемуСкладу можно пользоваться без навыка.</p>
-    <p>Новые версии архива доступны по той же ссылке. Загрузка и включение навыков описаны в справке <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">ChatGPT</a> и <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claude</a>.</p>
-  </section>
+    <p>Загрузите ZIP по инструкции для <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">ChatGPT</a> или <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claude</a>. Доступность навыков зависит от тарифа и настроек аккаунта. В Claude должно быть разрешено выполнение кода.</p>
+  </details>
 
-  <RelatedArticles slot="article-end" items={relatedArticles} />
+  <ArticleSources publishedIso={article.publishedAt} modifiedIso={article.updatedAt} {sources} />
+  <RelatedArticles slot="article-end" title="Полезные материалы" items={usefulMaterials} />
+  <ArticleFigureDialog slot="after-article" />
 </ArticleLayout>

@@ -992,9 +992,9 @@ export const allArticles: CatalogArticle[] = [
     publishedAt: '2026-10-30T18:59:30+03:00',
   },
   {
-    title: 'Как подключить МойСклад к ChatGPT, Claude или другим ИИ-ассистентам',
-    seoTitle: 'Как подключить МойСклад к ChatGPT, Claude и другим ИИ | TrueTell',
-    description: 'Пошаговая инструкция TrueTell со скриншотами. Подключите МойСклад к ChatGPT, Claude или другому ИИ с поддержкой удалённого MCP и проверьте остатки в чате.',
+    title: 'Как подключить ИИ к МоемуСкладу',
+    seoTitle: 'Как подключить ИИ к МоемуСкладу через MCP | TrueTell',
+    description: 'Три шага со скриншотами. Получите персональную ссылку MCP-сервера в МоёмСкладе, добавьте её в выбранный ИИ-ассистент и проверьте доступ к каталогу товаров.',
     hrefPath: 'moysklad-mcp/instruktsiya/',
     type: 'knowledge',
     category: 'МойСклад',
@@ -1002,7 +1002,36 @@ export const allArticles: CatalogArticle[] = [
     status: 'published',
     indexable: true,
     relatedProduct: '/moysklad-mcp/',
-    relatedArticles: ['ii-voprosy-moysklad/', 'mcp-moysklad-dannye/', 'ostatki-moysklad/'],
+    relatedArticles: ['moysklad-mcp/chatgpt/', 'moysklad-mcp/claude-code/', 'ii-voprosy-moysklad/', 'mcp-moysklad-dannye/', 'ostatki-moysklad/'],
+    updatedAt: '2026-12-11',
+  },
+  {
+    title: 'Как подключить МойСклад к ChatGPT',
+    seoTitle: 'Как подключить МойСклад к ChatGPT | TrueTell',
+    description: 'Подключите MCP-сервер в МоёмСкладе и настройте ChatGPT в браузере или Codex в настольном приложении. Шаги настройки и проверочный запрос.',
+    hrefPath: 'moysklad-mcp/chatgpt/',
+    type: 'knowledge',
+    category: 'МойСклад',
+    topic: 'ИИ и MCP',
+    status: 'published',
+    indexable: true,
+    publishedAt: '2026-12-11',
+    relatedProduct: '/moysklad-mcp/',
+    relatedArticles: ['moysklad-mcp/claude-code/', 'moysklad-mcp/instruktsiya/'],
+  },
+  {
+    title: 'Как подключить МойСклад к Claude Code',
+    seoTitle: 'Как подключить МойСклад к Claude Code и Claude | TrueTell',
+    description: 'Как подключить MCP-сервер в МоёмСкладе, добавить его в Claude Code через терминал или в Claude через браузер и проверить доступ.',
+    hrefPath: 'moysklad-mcp/claude-code/',
+    type: 'knowledge',
+    category: 'МойСклад',
+    topic: 'ИИ и MCP',
+    status: 'published',
+    indexable: true,
+    publishedAt: '2026-12-11',
+    relatedProduct: '/moysklad-mcp/',
+    relatedArticles: ['moysklad-mcp/chatgpt/', 'moysklad-mcp/instruktsiya/'],
   },
   {
     title: 'ИИ-агент, роботы или бизнес-процессы Битрикс24: что выбрать',
@@ -1369,9 +1398,10 @@ export function groupKnowledgeArticles(articles = getCatalogArticles('knowledge'
   return groups;
 }
 
-export function getRelatedArticles(path: string): CatalogArticle[] {
+export function getRelatedArticles(path: string, { includeDrafts = false } = {}): CatalogArticle[] {
   const source = getArticle(path);
-  return allArticles.filter(article => article.hrefPath !== source.hrefPath && isPublicArticle(article) &&
+  return allArticles.filter(article => article.hrefPath !== source.hrefPath &&
+    (isPublicArticle(article) || (includeDrafts && source.status === 'draft' && article.status === 'draft')) &&
     (source.relatedArticles ? source.relatedArticles.includes(article.hrefPath) : article.category === source.category));
 }
 

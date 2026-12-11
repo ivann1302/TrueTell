@@ -7,6 +7,7 @@ interface RelatedArticle {
   description: string;
   href: string;
   category?: string;
+  actionLabel?: string;
 }
 
 interface Props {
@@ -31,7 +32,7 @@ const { items, title = 'Материалы по теме' } = Astro.props;
             <span class={styles.category}>{item.category ?? 'Статья'}</span>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
-            <span class={styles.more}>Читать <span aria-hidden="true">→</span></span>
+            <span class={styles.more}>{item.actionLabel ?? 'Читать'} <span aria-hidden="true">→</span></span>
           </a>
         </article>
       ))}

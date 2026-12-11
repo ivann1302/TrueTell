@@ -1,0 +1,78 @@
+---
+import figureStyles from './article-figure.module.scss';
+import styles from './article-figure-dialog.module.scss';
+---
+
+<dialog class={styles.dialog} data-article-figure-dialog aria-labelledby="article-figure-title">
+  <header class={styles.header}>
+    <h2 id="article-figure-title"></h2>
+    <div class={styles.controls}>
+      <button type="button" data-figure-zoom aria-pressed="false" hidden>Масштаб 100%</button>
+      <form method="dialog"><button type="submit" autofocus>Закрыть</button></form>
+    </div>
+  </header>
+  <div class={styles.scrollArea} data-figure-scroll role="region" aria-label="Изображение" tabindex="0">
+    <div class:list={[figureStyles.frame, styles.imageFrame]} data-figure-frame>
+      <img alt="" />
+      <span class={figureStyles.highlight} data-figure-highlight aria-hidden="true" hidden></span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-article-figure-dialog]');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const heading = dialog.querySelector('h2')!;
+    const image = dialog.querySelector('img')!;
+    const highlight = dialog.querySelector<HTMLElement>('[data-figure-highlight]')!;
+    const frame = dialog.querySelector<HTMLElement>('[data-figure-frame]')!;
+    const scrollArea = dialog.querySelector<HTMLElement>('[data-figure-scroll]')!;
+    const zoom = dialog.querySelector<HTMLButtonElement>('[data-figure-zoom]')!;
+    let opener: HTMLAnchorElement | null = null;
+    let previousOverflow = '';
+
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || dialog.open) return;
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('[data-article-figure-open]');
+      const thumbnail = link?.querySelector('img');
+      if (!link || !thumbnail) return;
+
+      event.preventDefault();
+      opener = link;
+      const originalWidth = Number(thumbnail.getAttribute('width'));
+      heading.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || thumbnail.alt;
+      image.alt = thumbnail.alt;
+      image.width = originalWidth;
+      image.height = Number(thumbnail.getAttribute('height'));
+      image.src = link.href;
+      frame.style.setProperty('--image-width', `${originalWidth}px`);
+      const thumbnailHighlight = link.querySelector<HTMLElement>('[data-figure-highlight]');
+      highlight.hidden = !thumbnailHighlight;
+      highlight.style.cssText = thumbnailHighlight?.style.cssText ?? '';
+      previousOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      dialog.showModal();
+      zoom.hidden = originalWidth <= scrollArea.clientWidth;
+    });
+
+    zoom.addEventListener('click', () => {
+      const zoomed = frame.toggleAttribute('data-zoomed');
+      zoom.setAttribute('aria-pressed', String(zoomed));
+      if (zoomed && !highlight.hidden) highlight.scrollIntoView({ block: 'center', inline: 'center' });
+      else scrollArea.scrollTo(0, 0);
+    });
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = previousOverflow;
+      frame.removeAttribute('data-zoomed');
+      zoom.setAttribute('aria-pressed', 'false');
+      scrollArea.scrollTo(0, 0);
+      opener?.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -10,8 +10,8 @@ interface Props {
   titleParts: TitlePart[];
   category: string;
   intro: string;
-  quickAnswerLabel?: string;
-  action?: { href: string; label: string; description: string };
+  quickAnswerLabel?: string | null;
+  action?: { href: string; label: string; description?: string; placement?: 'heading' | 'intro' };
 }
 
 const {
@@ -33,22 +33,33 @@ const {
             part.accent ? <span class={styles.headingAccent}>{part.text}</span> : part.text,
           )}
         </h1>
-        {action && (
+        <slot name="after-title" />
+        {action && action.placement !== 'intro' && (
           <div class={styles.action} data-intro="actions">
-            <p>{action.description}</p>
+            {action.description && <p>{action.description}</p>}
             <a href={action.href}>{action.label}</a>
           </div>
         )}
       </div>
 
-      <p class={styles.intro} data-intro="description">{intro}</p>
+      {action?.placement === 'intro' ? (
+        <div class={styles.introPanel}>
+          <p class={styles.intro} data-intro="description">{intro}</p>
+          <div class={styles.action} data-intro="actions">
+            {action.description && <p>{action.description}</p>}
+            <a href={action.href}>{action.label}</a>
+          </div>
+        </div>
+      ) : <p class={styles.intro} data-intro="description">{intro}</p>}
     </div>
 
-    <aside class={styles.quickAnswer} aria-label={quickAnswerLabel} data-reveal>
-      <span class={styles.quickAnswerLabel}>{quickAnswerLabel}</span>
-      <div class={styles.quickAnswerContent}>
-        <slot />
-      </div>
-    </aside>
+    {quickAnswerLabel !== null && (
+      <aside class={styles.quickAnswer} aria-label={quickAnswerLabel} data-reveal>
+        <span class={styles.quickAnswerLabel}>{quickAnswerLabel}</span>
+        <div class={styles.quickAnswerContent}>
+          <slot />
+        </div>
+      </aside>
+    )}
   </div>
 </header>

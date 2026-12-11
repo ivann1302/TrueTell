@@ -1,0 +1,20 @@
+---
+import ArticleFigure from './article-figure.astro';
+import { moyskladMcpProduct } from '../../config/products';
+import copyLink from '../../images/articles/moysklad-mcp/copy-link.png';
+import marketplaceCard from '../../images/articles/moysklad-mcp/marketplace.jpg';
+import styles from './moysklad-mcp-connection-guide.module.scss';
+---
+
+<section id="install" aria-labelledby="copy-link">
+  <h2 id="copy-link">1. Подключите MCP-сервер и скопируйте ссылку</h2>
+  <p><a href={moyskladMcpProduct.marketplaceUrl}>Откройте карточку MCP-сервера в каталоге МоегоСклада</a>, нажмите «Попробовать» и следуйте подсказкам.</p>
+  <p>В разделе «Решения» откройте MCP-сервер и нажмите <strong>«Скопировать ссылку»</strong>. Она даёт доступ к данным в пределах настроенных прав. Вставляйте её только в настройки выбранного подключения.</p>
+  <div class:list={[styles.step, styles.screenshots]}>
+    <ArticleFigure src={marketplaceCard} alt="Кнопка «Попробовать» на карточке MCP-сервера в каталоге МоегоСклада"
+      caption="Карточка MCP-сервера в каталоге МоегоСклада." highlight={{ x: 126, y: 413, width: 286, height: 60 }} fullSize modal hideExpandHint />
+    <ArticleFigure src={copyLink} alt="Кнопка «Скопировать ссылку» на экране подключения MCP-сервера в МоёмСкладе"
+      caption="Экран подключения MCP-сервера в МоёмСкладе." highlight={{ x: 163, y: 391, width: 205, height: 49 }} fullSize modal hideExpandHint />
+  </div>
+  <slot />
+</section>

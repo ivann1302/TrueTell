@@ -9,22 +9,35 @@ interface Props {
   caption?: string;
   eager?: boolean;
   fullSize?: boolean;
+  modal?: boolean;
+  highlight?: { x: number; y: number; width: number; height: number };
   hideExpandHint?: boolean;
   dark?: boolean;
   compact?: boolean;
   portrait?: boolean;
 }
 
-const { src, alt, caption, eager = false, fullSize = false, hideExpandHint = false, dark = false, compact = false, portrait = false } = Astro.props;
+const { src, alt, caption, eager = false, fullSize = false, modal = false, highlight, hideExpandHint = false, dark = false, compact = false, portrait = false } = Astro.props;
 const widths = compact ? [320, 640] : [480, 800, 1280];
 const sizes = compact ? '(max-width: 352px) calc(100vw - 32px), 320px' : portrait ? '(max-width: 512px) calc(100vw - 32px), 480px' : '(max-width: 768px) calc(100vw - 32px), (max-width: 944px) calc(100vw - 64px), 880px';
+const highlightStyle = highlight && {
+  left: `${highlight.x / src.width * 100}%`,
+  top: `${highlight.y / src.height * 100}%`,
+  width: `${highlight.width / src.width * 100}%`,
+  height: `${highlight.height / src.height * 100}%`,
+};
 ---
 
 <figure class:list={[styles.figure, { [styles.dark]: dark, [styles.expandable]: fullSize, [styles.compact]: compact, [styles.portrait]: portrait }]}>
   {fullSize ? (
-    <a class={styles.preview} href={src.src} target="_blank" rel="noopener noreferrer" aria-label={`${alt}: открыть в полном размере — новая вкладка`}>
-      <Image src={src} alt={alt} {widths} {sizes} format="webp" loading={eager ? 'eager' : 'lazy'} />
-      {!hideExpandHint && <span class={styles.expandHint} aria-hidden="true">Открыть в полном размере ↗</span>}
+    <a class={styles.preview} href={src.src} target="_blank" rel="noopener noreferrer"
+      data-article-figure-open={modal || undefined} aria-haspopup={modal ? 'dialog' : undefined}
+      aria-label={modal ? `Увеличить изображение. ${alt}` : `${alt}: открыть в полном размере — новая вкладка`}>
+      <span class={styles.frame}>
+        <Image src={src} alt={alt} {widths} {sizes} format="webp" loading={eager ? 'eager' : 'lazy'} />
+        {highlightStyle && <span class={styles.highlight} style={highlightStyle} data-figure-highlight aria-hidden="true" />}
+      </span>
+      {!hideExpandHint && <span class={styles.expandHint} aria-hidden="true">{modal ? 'Увеличить изображение' : 'Открыть в полном размере ↗'}</span>}
     </a>
   ) : <Image src={src} alt={alt} {widths} {sizes} format="webp" loading={eager ? 'eager' : 'lazy'} />}
   {caption && <figcaption>{caption}</figcaption>}

@@ -27,8 +27,8 @@ interface Props {
   author?: string;
   publishedTime?: string;
   modifiedTime?: string;
-  quickAnswerLabel?: string;
-  heroAction?: { href: string; label: string; description: string };
+  quickAnswerLabel?: string | null;
+  heroAction?: { href: string; label: string; description?: string; placement?: 'heading' | 'intro' };
 }
 
 const {
@@ -75,6 +75,7 @@ const robots = metadata.status === 'draft' || !metadata.indexable ? 'noindex, no
   <main class="site-content">
     <article class={styles.page}>
       <ArticleHero {titleParts} {category} {intro} {quickAnswerLabel} action={heroAction}>
+        <Fragment slot="after-title"><slot name="hero-after-title" /></Fragment>
         <slot name="quick-answer" />
       </ArticleHero>
 

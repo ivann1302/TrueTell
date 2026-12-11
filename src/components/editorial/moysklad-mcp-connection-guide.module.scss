@@ -1,0 +1,58 @@
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--article-space-block);
+
+  figure {
+    margin: 0;
+  }
+}
+
+.screenshots {
+  margin-top: var(--article-space-block);
+}
+
+.instructions {
+  display: grid;
+  gap: var(--article-space-text);
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.prompt {
+  margin-block: var(--article-space-text);
+}
+
+.branchIntro {
+  margin-bottom: var(--article-space-text);
+}
+
+.connectionIntro {
+  padding-block-start: var(--article-space-shell);
+}
+
+.connectionMarks {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: var(--article-space-block);
+}
+
+.connectorMark {
+  color: var(--article-brand);
+}
+
+.moyskladMark {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .connectionMarks {
+    justify-content: center;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

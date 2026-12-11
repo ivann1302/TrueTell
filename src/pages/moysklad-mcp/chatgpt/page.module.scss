@@ -1,0 +1,20 @@
+.chatgptMark {
+  width: 64px;
+  height: 64px;
+  background: var(--white);
+  mask: url('../../../images/logo/chatgpt.svg') center / contain no-repeat;
+}
+
+.permissionNote {
+  margin-top: var(--article-space-text);
+}
+
+.branch + .branch {
+  border-top: 1px solid var(--article-border);
+  margin-block-start: var(--article-space-block);
+  padding-block-start: var(--article-space-block);
+
+  > h3 {
+    margin-block-start: 0;
+  }
+}

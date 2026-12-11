@@ -1,0 +1,127 @@
+---
+import ArticleFigure from '../../../components/editorial/article-figure.astro';
+import ArticleFigureDialog from '../../../components/editorial/article-figure-dialog.astro';
+import ArticleLayout from '../../../components/editorial/article-layout.astro';
+import ArticleSources from '../../../components/editorial/article-sources.astro';
+import MoyskladMcpConnectionStep from '../../../components/editorial/moysklad-mcp-connection-step.astro';
+import RelatedArticles from '../../../components/editorial/related-articles.astro';
+import { getArticle, getRelatedArticles } from '../../../config/articles';
+import { companyInfo } from '../../../config/company';
+import { moyskladMcpProduct, moyskladMcpProductPath } from '../../../config/products';
+import chatgptFirstCheck from '../../../images/articles/moysklad-mcp-chatgpt/chatgpt-first-check.jpg';
+import chatgptForm from '../../../images/articles/moysklad-mcp-chatgpt/chatgpt-form.png';
+import copyLink from '../../../images/articles/moysklad-mcp/copy-link.png';
+import moyskladLogo from '../../../images/logo/moysklad.svg';
+import { createArticleStructuredData } from '../../../utils/functions/createArticleStructuredData';
+import styles from '../../../components/editorial/moysklad-mcp-connection-guide.module.scss';
+import pageStyles from './page.module.scss';
+
+const article = getArticle('moysklad-mcp/chatgpt/');
+const { title, description } = article;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const siteRoot = new URL(base, import.meta.env.SITE);
+const articleUrl = new URL(article.hrefPath, siteRoot).href;
+const author = companyInfo.editorial.defaultAuthor;
+const copyLinkAlt = 'Кнопка «Скопировать ссылку» на экране подключения MCP-сервера в МоёмСкладе';
+const ogImage = new URL(copyLink.src, siteRoot).href;
+const usefulMaterials = [
+  {
+    title: moyskladMcpProduct.name,
+    description: moyskladMcpProduct.catalogDescription,
+    href: `${base}${moyskladMcpProductPath.slice(1)}`,
+    category: 'Приложение',
+    actionLabel: 'Посмотреть решение',
+  },
+  ...getRelatedArticles(article.hrefPath, { includeDrafts: true }).map((item) => ({
+    ...item,
+    description: item.summaryDescription ?? item.description,
+    href: `${base}${item.hrefPath}`,
+  })),
+];
+const sources = [
+  { label: 'OpenAI — подключение пользовательских MCP-серверов в ChatGPT', href: 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt' },
+  { label: 'OpenAI — настройка плагина с MCP-сервером', href: 'https://developers.openai.com/api/docs/guides/custom-mcp-server' },
+  { label: 'OpenAI — настройка MCP для Codex в настольном ChatGPT', href: 'https://learn.chatgpt.com/docs/extend/mcp#configure-in-the-chatgpt-desktop-app' },
+  { label: 'МойСклад — карточка MCP-сервера', href: moyskladMcpProduct.marketplaceUrl },
+];
+const structuredData = createArticleStructuredData({
+  articleType: 'Article', title, description, articleUrl, publisherUrl: siteRoot.href,
+  publishedDate: article.publishedAt, modifiedDate: article.updatedAt, author, image: ogImage,
+  breadcrumbs: [
+    { name: 'Главная', item: siteRoot.href },
+    { name: 'База знаний', item: new URL('knowledge-base/', siteRoot).href },
+    { name: title, item: articleUrl },
+  ],
+});
+---
+
+<ArticleLayout {title} titleParts={[{ text: 'Как подключить МойСклад ' }, { text: 'к ChatGPT', accent: true }]}
+  {description} canonicalPath={`/${article.hrefPath}`} category={article.category}
+  intro="Через MCP-сервер ChatGPT запрашивает товары, остатки и заказы из вашего аккаунта МоегоСклада в пределах выданных прав."
+  heroAction={{
+    href: moyskladMcpProduct.marketplaceUrl,
+    label: 'Открыть в каталоге МоегоСклада',
+    description: 'Подключите MCP-сервер в МоёмСкладе один раз. Затем настройте ChatGPT в браузере или в настольном приложении через Codex.',
+    placement: 'intro',
+  }}
+  quickAnswerLabel={null}
+  {structuredData} ogTitle={title} {ogImage} ogImageAlt={copyLinkAlt} {author}>
+  <div slot="hero-after-title" class={styles.connectionMarks} aria-hidden="true">
+    <span class={pageStyles.chatgptMark}></span>
+    <svg class={styles.connectorMark} width="36" height="36" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+      <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0Zm6 9v4" />
+    </svg>
+    <img class={styles.moyskladMark} src={moyskladLogo.src} alt="" width="64" height="53" />
+  </div>
+
+  <MoyskladMcpConnectionStep>
+    <p class={styles.connectionIntro}>С МоимСкладом можно работать в браузерном ChatGPT и через Codex в настольном приложении. Сначала покажем, как настроить подключение в Codex. Если вы пользуетесь веб-версией ChatGPT, <a href="#add-connector">перейдите к инструкции для браузера</a>.</p>
+  </MoyskladMcpConnectionStep>
+
+  <section aria-labelledby="add-connector-title">
+    <h2 id="add-connector-title">2. Подключите ChatGPT</h2>
+    <section id="desktop-connector" class={pageStyles.branch} aria-labelledby="desktop-connector-title">
+      <h3 id="desktop-connector-title"><strong>Настольный ChatGPT через Codex</strong></h3>
+      <ol class={styles.instructions}>
+        <li>В настройках настольного ChatGPT выберите <strong>MCP servers</strong> и нажмите <strong>Add server</strong>.</li>
+        <li>Назовите сервер «МойСклад», выберите <strong>Streamable HTTP</strong> и вставьте персональную ссылку из шага 1 в поле URL.</li>
+        <li>Сохраните подключение и нажмите <strong>Restart</strong>.</li>
+        <li>Откройте задачу Codex и введите <code>/mcp</code>. Проверьте, что «МойСклад» есть в списке подключённых серверов.</li>
+      </ol>
+    </section>
+
+    <section id="add-connector" class={pageStyles.branch} aria-labelledby="browser-connector-title">
+      <h3 id="browser-connector-title"><strong>ChatGPT в браузере через плагины</strong></h3>
+      <p class={styles.branchIntro}>Для подключения нужна рабочая область ChatGPT Business, Enterprise или Edu с правом добавлять пользовательские плагины.</p>
+      <div class={styles.step}>
+        <ol class={styles.instructions}>
+          <li>Откройте <a href="https://chatgpt.com/plugins">«Плагины»</a>, нажмите «Добавить» или «+» и выберите <strong>«Добавить пользовательский сервер MCP»</strong>.</li>
+          <li>Введите название «МойСклад». В поле «URL-адрес сервера» вставьте персональную ссылку из шага 1 и выберите «Без аутентификации».</li>
+          <li>Прочитайте предупреждение. Чтобы продолжить, отметьте «Я понимаю и хочу продолжить» и нажмите «Создать в виде плагина». Установите созданный плагин.</li>
+          <li>Откройте новый чат и выберите «МойСклад» через <code>@</code>.</li>
+        </ol>
+        <ArticleFigure src={chatgptForm} alt="Форма добавления MCP-сервера в ChatGPT с выделенным полем «URL-адрес сервера»"
+          caption="Форма ChatGPT до ввода персональной ссылки." highlight={{ x: 355, y: 390, width: 569, height: 45 }} fullSize modal hideExpandHint />
+      </div>
+      <p class={pageStyles.permissionNote}>Если кнопки добавления нет, проверьте свои права. В Business плагин создаёт владелец или администратор. В Enterprise и Edu уточните у администратора, разрешено ли вам создавать плагины с MCP.</p>
+    </section>
+  </section>
+
+  <section aria-labelledby="first-question">
+    <h2 id="first-question">3. Проверьте подключение</h2>
+    <div class={styles.step}>
+      <div>
+        <p>Для проверки хватит ссылки с доступом на чтение. Отправьте запрос в открытом чате ChatGPT или в задаче Codex.</p>
+        <blockquote class={styles.prompt}><p>Покажи названия трёх товаров из моего каталога в МоёмСкладе.</p></blockquote>
+        <p>Сверьте названия с карточками в разделе «Товары» МоегоСклада.</p>
+      </div>
+      <ArticleFigure src={chatgptFirstCheck} alt="Результат проверки подключения в ChatGPT. В ответе три товара из тестового каталога МоегоСклада."
+        caption="Ответ браузерного ChatGPT на запрос к тестовому каталогу через MCP-сервер." fullSize modal hideExpandHint />
+    </div>
+  </section>
+
+  <ArticleSources publishedIso={article.publishedAt} modifiedIso={article.updatedAt} {sources} />
+  <RelatedArticles slot="article-end" title="Полезные материалы" items={usefulMaterials} />
+  <ArticleFigureDialog slot="after-article" />
+</ArticleLayout>

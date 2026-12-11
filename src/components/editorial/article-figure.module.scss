@@ -46,10 +46,28 @@
   overflow: hidden;
   background: var(--bg);
 
+  &[data-article-figure-open] {
+    cursor: zoom-in;
+  }
+
   &:focus-visible {
     outline: 2px solid #1765da;
     outline-offset: 4px;
   }
+}
+
+.frame {
+  display: block;
+  position: relative;
+}
+
+.highlight {
+  position: absolute;
+  border: clamp(2px, 0.3vw, 4px) solid #ba2424;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #fff;
+  box-sizing: border-box;
+  pointer-events: none;
 }
 
 .dark figcaption {

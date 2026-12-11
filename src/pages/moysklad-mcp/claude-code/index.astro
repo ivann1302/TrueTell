@@ -1,0 +1,144 @@
+---
+import ArticleFigure from '../../../components/editorial/article-figure.astro';
+import ArticleFigureDialog from '../../../components/editorial/article-figure-dialog.astro';
+import ArticleLayout from '../../../components/editorial/article-layout.astro';
+import ArticleSources from '../../../components/editorial/article-sources.astro';
+import MoyskladMcpConnectionStep from '../../../components/editorial/moysklad-mcp-connection-step.astro';
+import RelatedArticles from '../../../components/editorial/related-articles.astro';
+import { getArticle, getRelatedArticles } from '../../../config/articles';
+import { companyInfo } from '../../../config/company';
+import { moyskladMcpProduct, moyskladMcpProductPath } from '../../../config/products';
+import claudeSetup from '../../../images/articles/moysklad-mcp-claude-code/claude-setup.png';
+import claudeSignIn from '../../../images/articles/moysklad-mcp-claude-code/claude-sign-in.png';
+import copyLink from '../../../images/articles/moysklad-mcp/copy-link.png';
+import claudeLogo from '../../../images/logo/claude-code.png';
+import moyskladLogo from '../../../images/logo/moysklad.svg';
+import { createArticleStructuredData } from '../../../utils/functions/createArticleStructuredData';
+import styles from '../../../components/editorial/moysklad-mcp-connection-guide.module.scss';
+import calloutStyles from './page.module.scss';
+
+const article = getArticle('moysklad-mcp/claude-code/');
+const { title, description } = article;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const siteRoot = new URL(base, import.meta.env.SITE);
+const articleUrl = new URL(article.hrefPath, siteRoot).href;
+const author = companyInfo.editorial.defaultAuthor;
+const copyLinkAlt = 'Кнопка «Скопировать ссылку» на экране подключения MCP-сервера в МоёмСкладе';
+const ogImage = new URL(copyLink.src, siteRoot).href;
+const usefulMaterials = [
+  {
+    title: moyskladMcpProduct.name,
+    description: moyskladMcpProduct.catalogDescription,
+    href: `${base}${moyskladMcpProductPath.slice(1)}`,
+    category: 'Приложение',
+    actionLabel: 'Посмотреть решение',
+  },
+  ...getRelatedArticles(article.hrefPath, { includeDrafts: true }).map((item) => ({
+    ...item,
+    description: item.summaryDescription ?? item.description,
+    href: `${base}${item.hrefPath}`,
+  })),
+];
+const sources = [
+  { label: 'Anthropic — установка и доступ к Claude Code', href: 'https://code.claude.com/docs/en/setup' },
+  { label: 'Anthropic — настройка MCP в Claude Code', href: 'https://code.claude.com/docs/en/mcp' },
+  { label: 'Anthropic — пользовательские MCP-коннекторы и лимит Claude Free', href: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp' },
+  { label: 'Anthropic — меню коннекторов в Claude', href: 'https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities' },
+  { label: 'МойСклад — карточка MCP-сервера', href: moyskladMcpProduct.marketplaceUrl },
+];
+const structuredData = createArticleStructuredData({
+  articleType: 'Article', title, description, articleUrl, publisherUrl: siteRoot.href,
+  publishedDate: article.publishedAt, modifiedDate: article.updatedAt, author, image: ogImage,
+  breadcrumbs: [
+    { name: 'Главная', item: siteRoot.href },
+    { name: 'База знаний', item: new URL('knowledge-base/', siteRoot).href },
+    { name: title, item: articleUrl },
+  ],
+});
+const shellCommand = `printf 'Вставьте персональную ссылку и нажмите Enter: '
+if IFS= read -rs MCP_SERVER_URL && [ -n "$MCP_SERVER_URL" ]; then
+  printf '\\n'
+  claude mcp add --transport http --scope local moysklad "$MCP_SERVER_URL"
+fi
+unset MCP_SERVER_URL`;
+const powershellCommand = `$url = Read-Host 'Вставьте персональную ссылку и нажмите Enter' -MaskInput
+if ($url) { claude mcp add --transport http --scope local moysklad "$url" }
+Remove-Variable url`;
+---
+
+<ArticleLayout {title} titleParts={[{ text: 'Как подключить МойСклад ' }, { text: 'к Claude Code', accent: true }]}
+  {description} canonicalPath={`/${article.hrefPath}`} category={article.category}
+  intro="Через MCP-сервер Claude может искать товары, проверять остатки и читать заказы в вашем аккаунте МоегоСклада. Подключиться можно в Claude Code через терминал или в Claude через браузер."
+  heroAction={{
+    href: moyskladMcpProduct.marketplaceUrl,
+    label: 'Открыть в каталоге МоегоСклада',
+    description: 'Подключите MCP-сервер в МоёмСкладе один раз и выберите, где будете работать с Claude.',
+    placement: 'intro',
+  }}
+  quickAnswerLabel={null}
+  {structuredData} ogTitle={title} {ogImage} ogImageAlt={copyLinkAlt} {author}>
+  <div slot="hero-after-title" class={styles.connectionMarks} aria-hidden="true">
+    <img src={claudeLogo.src} alt="" width="64" height="64" />
+    <svg class={styles.connectorMark} width="36" height="36" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+      <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0Zm6 9v4" />
+    </svg>
+    <img class={styles.moyskladMark} src={moyskladLogo.src} alt="" width="64" height="53" />
+  </div>
+
+  <MoyskladMcpConnectionStep>
+    <p class={styles.connectionIntro}>С МоимСкладом через Claude можно работать и в браузере, и в настольном приложении. Сначала покажем, как подключить Claude Code на компьютере через терминал. Если вы пользуетесь веб-версией Claude, <a href="#claude-browser-connector">перейдите к инструкции для браузера</a>.</p>
+  </MoyskladMcpConnectionStep>
+
+  <aside class={calloutStyles.freeOption} aria-labelledby="claude-free-option">
+    <p id="claude-free-option"><strong>Claude можно попробовать бесплатно</strong></p>
+    <img src={claudeLogo.src} alt="" width="44" height="44" />
+    <p>В браузере на тарифе Claude Free доступен один пользовательский MCP-коннектор.</p>
+  </aside>
+
+  <section aria-labelledby="add-connector-title">
+    <h2 id="add-connector-title">2. Подключите Claude</h2>
+    <section id="claude-code-connector" aria-labelledby="claude-code-title">
+      <h3 id="claude-code-title"><strong>В Claude Code через терминал</strong></h3>
+      <p class={styles.branchIntro}>Claude Code входит в платные планы Claude. Доступ через API Anthropic оплачивается по использованию. Для работы в чате перейдите к <a href="#claude-browser-connector">настройке Claude в браузере</a>.</p>
+      <ol class={styles.instructions}>
+        <li><a href="https://code.claude.com/docs/en/setup">Установите Claude Code</a> и войдите в аккаунт. Откройте терминал в папке, где будете работать.</li>
+        <li>
+          Выполните команды для своей системы. Когда терминал попросит персональную ссылку, вставьте её и нажмите Enter. При вводе символы скрыты. На скриншотах терминала скрывайте персональный адрес, если он появился в выводе команды.
+          <p><strong>macOS и Linux (Bash или Zsh)</strong></p>
+          <pre><code>{shellCommand}</code></pre>
+          <p><strong>Windows (PowerShell 7.1 и новее)</strong></p>
+          <pre><code>{powershellCommand}</code></pre>
+        </li>
+        <li>Запустите <code>claude</code> из этой же папки. Если сессия уже открыта, перезапустите её. Введите <code>/mcp</code> и проверьте, что у <code>moysklad</code> статус <strong>Connected</strong>.</li>
+      </ol>
+    </section>
+
+    <section id="claude-browser-connector" aria-labelledby="claude-browser-title">
+      <h3 id="claude-browser-title"><strong>В Claude через браузер</strong></h3>
+      <ol class={styles.instructions}>
+        <li>Войдите в личный аккаунт Claude в браузере. В разделе <strong>Customize</strong> откройте <a href="https://claude.ai/customize/connectors">Connectors</a>.</li>
+        <li>Нажмите <strong>Add → Custom → Web</strong>. Если в меню есть пункт <strong>Add custom connector</strong>, выберите его.</li>
+        <li>Укажите название «МойСклад», если Claude спросит его. Вставьте персональную ссылку целиком и нажмите <strong>Continue</strong>. При запросе способа входа выберите <strong>No sign in</strong>. Сохраните коннектор кнопкой <strong>Add</strong>. Если появится кнопка <strong>Connect</strong>, нажмите её.</li>
+        <li>Откройте новый чат. Нажмите <strong>+</strong> у поля сообщения, откройте <strong>Connectors</strong> и включите коннектор.</li>
+      </ol>
+      <div class:list={[styles.step, styles.screenshots]}>
+        <ArticleFigure src={claudeSetup} alt="На схеме TrueTell выделено поле «Адрес удалённого MCP-сервера» в форме добавления коннектора Claude"
+          caption="Схема из инструкции TrueTell. Куда вставить персональную ссылку." fullSize modal hideExpandHint />
+        <ArticleFigure src={claudeSignIn} alt="На схеме TrueTell выбран вариант «Без входа» и показана кнопка «Добавить»"
+          caption="Схема из инструкции TrueTell. Как выбрать «Без входа»." fullSize modal hideExpandHint />
+      </div>
+    </section>
+  </section>
+
+  <section aria-labelledby="first-question">
+    <h2 id="first-question">3. Проверьте подключение</h2>
+    <p>Для проверки хватит ссылки с доступом на чтение. Отправьте запрос в Claude Code или в чат Claude, в котором включён коннектор.</p>
+    <blockquote class={styles.prompt}><p>Покажи названия трёх товаров из моего каталога в МоёмСкладе.</p></blockquote>
+    <p>Сверьте ответ с разделом «Товары» в МоёмСкладе.</p>
+  </section>
+
+  <ArticleSources publishedIso={article.publishedAt} modifiedIso={article.updatedAt} {sources} />
+  <RelatedArticles slot="article-end" title="Полезные материалы" items={usefulMaterials} />
+  <ArticleFigureDialog slot="after-article" />
+</ArticleLayout>

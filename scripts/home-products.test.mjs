@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const mcpPath = '/moysklad-mcp/';
 const mcpCardTitle = 'MCP-сервер для МоегоСклада';
+const mcpMarketplace = 'https://www.moysklad.ru/integratsii/apps/mcp-truetell/';
 const biPath = '/bi-analitika/';
 
 test('home features MoySklad MCP and BI in their assigned slots', () => {
@@ -106,7 +107,31 @@ test('MoySklad MCP has direct navigation and contextual links in both directions
   const product = new JSDOM(readFileSync('dist/moysklad-mcp/index.html', 'utf8')).window.document;
   assert.equal(product.querySelector('link[rel="canonical"]')?.getAttribute('href'), 'https://truetell-retail.ru/moysklad-mcp/');
   assert.equal(product.querySelector('meta[name="robots"]')?.content, 'index, follow');
-  assert(product.querySelector('main header a[href="#contact-request"]'), 'Connection CTA must open the contact form');
+  assert.equal(product.querySelector('main h1')?.textContent.trim(), 'MCP интеграция ChatGPT / Claude Code');
+  const video = product.querySelector('main video[controls][poster]');
+  assert(video, 'Product video must expose playback controls and a poster');
+  const hero = product.querySelector('main header');
+  const iconLink = hero.querySelector(`a[aria-label][href="${mcpMarketplace}"]`);
+  const heroButton = hero.querySelector(`a:not([aria-label])[href="${mcpMarketplace}"]`);
+  assert(heroButton, 'Connection CTA must open the TrueTell marketplace listing');
+  assert(iconLink?.querySelector('img') && hero.querySelector('p').nextElementSibling === iconLink, 'Place the linked product icon under the hero description');
+  const follows = product.defaultView.Node.DOCUMENT_POSITION_FOLLOWING;
+  assert.equal(iconLink.compareDocumentPosition(heroButton), follows, 'Place the CTA below the product icon');
+  const videoSection = video.closest('section');
+  assert.equal(hero.nextElementSibling, videoSection, 'Show the video immediately after the hero');
+  assert.deepEqual([...videoSection.children].map(element => element.tagName), ['H2', 'VIDEO']);
+  const summary = product.querySelector('#product-summary-title')?.closest('section');
+  const setup = product.querySelector('#connection');
+  const prompts = product.querySelector('#moysklad-mcp-questions')?.closest('section');
+  assert.equal(videoSection.nextElementSibling, summary);
+  assert.equal(summary.nextElementSibling, setup);
+  assert.equal(setup.nextElementSibling, prompts);
+  assert.deepEqual([...setup.children].map(element => element.tagName), ['H2', 'OL']);
+  assert.equal(setup.querySelectorAll('li').length, 3);
+  assert(!product.querySelector('#moysklad-mcp-scenario'), 'The product page should omit the first-query walkthrough');
+  const videoSource = video.querySelector('source[type="video/mp4"]')?.getAttribute('src');
+  assert.equal(videoSource, '/media/moysklad-mcp/overview.mp4');
+  assert.equal(readFileSync(`dist${videoSource}`).toString('ascii', 4, 8), 'ftyp');
   assert(!product.querySelector('main button:disabled'), 'Product should not show a disabled installation CTA');
   const sources = ['mcp-moysklad-dannye', 'ii-voprosy-moysklad', 'api-moysklad', 'vebhuki-moysklad'];
   for (const slug of sources) {

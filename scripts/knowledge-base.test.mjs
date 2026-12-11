@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { getCatalogArticles } from '../src/config/articles.ts';
+import { isCanonicalContentPath } from './route-seo.mjs';
 
 const origin = 'https://truetell-retail.ru';
 const scenarioSlugs = ['izmenenie-cen', 'udalenie', 'izmenenie-tovarov', 'arhivirovanie', 'import', 'izmenenie-dokumentov'];
@@ -28,9 +29,7 @@ test('knowledge base automatically groups published instructions without commerc
     assert(!links.includes(`/moysklad-${slug}/`), `Commercial scenario in knowledge base: ${slug}`);
   }
   for (const href of links.filter((link) => link.startsWith('/'))) {
-    if (href !== '/moysklad-mcp/instruktsiya/') {
-      assert.match(href, /^\/[^/]+\/$/, `Knowledge-base material is not directly below the home page: ${href}`);
-    }
+    assert(href !== '/' && isCanonicalContentPath(href), `Unsupported path for a knowledge-base guide: ${href}`);
     assert(existsSync(`dist${href}index.html`), `Broken knowledge-base link: ${href}`);
   }
 });
